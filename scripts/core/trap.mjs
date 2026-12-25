@@ -71,7 +71,7 @@ export const MAX_ACTIVATORS = 3;
 export const PARTY_LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 export const SAVES = ["fortitude", "reflex", "will"];
 /** Чем обезвреживают: Воровство — механизмы, остальное — магия и грубая сила. */
-export const DISARM_SKILLS = ["thievery", "athletics", "acrobatics", "arcana", "crafting", "nature", "occultism", "religion", "survival"];
+export const DISARM_SKILLS = ["thievery", "athletics", "acrobatics", "arcana", "computers", "crafting", "nature", "occultism", "religion", "survival"];
 /** Чем выбираются: Высвободиться — Атлетикой или Акробатикой; из ямы — Атлетикой (лазание). */
 export const ESCAPE_SKILLS = ["athletics", "acrobatics"];
 export const DAMAGE_TYPES = [
@@ -80,11 +80,13 @@ export const DAMAGE_TYPES = [
 ];
 export const CONDITIONS = [
   "blinded", "clumsy", "confused", "dazzled", "deafened", "drained", "enfeebled", "fatigued",
-  "frightened", "grabbed", "immobilized", "off-guard", "paralyzed", "prone", "restrained",
-  "sickened", "slowed", "stunned", "stupefied", "unconscious",
+  "frightened", "glitching", "grabbed", "immobilized", "off-guard", "paralyzed", "prone", "restrained",
+  "sickened", "slowed", "stunned", "stupefied", "suppressed", "unconscious", "untethered",
 ];
+/** Навык и состояния Starfinder 2e: в Pathfinder 2e их нет, в списках там не показываем. */
+export const SF2E_ONLY = ["computers", "glitching", "suppressed", "untethered"];
 /** Состояния со значением: напуган 2, тошнота 1… */
-export const VALUED_CONDITIONS = ["clumsy", "drained", "enfeebled", "frightened", "sickened", "slowed", "stunned", "stupefied"];
+export const VALUED_CONDITIONS = ["clumsy", "drained", "enfeebled", "frightened", "glitching", "sickened", "slowed", "stunned", "stupefied"];
 export const isValued = (condition) => VALUED_CONDITIONS.includes(condition);
 
 const DEFAULTS = {

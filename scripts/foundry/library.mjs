@@ -6,6 +6,7 @@ import { fileName, packTraps, readPack, safeName } from "../core/share.mjs";
 import { customId, normalizeTrap } from "../core/trap.mjs";
 import { MODULE_ID, SETTINGS } from "./constants.mjs";
 import { has, t } from "./i18n.mjs";
+import { SYSTEMS } from "./pf2e.mjs";
 import { setSetting, setting } from "./settings.mjs";
 
 /**
@@ -64,9 +65,10 @@ export async function deleteCustom(id) {
 
 /* ---------------------------------------------------------------- файлы */
 
-/** Для какой системы ловушки этого модуля: числа у систем разные, чужие файлы не подходят. */
-export const SYSTEM = "pf2e";
-const SYSTEM_NAMES = { dnd5e: "D&D 5e", pf2e: "Pathfinder 2e" };
+/** Для какой системы сохраняем файл. Загружать можно и из Pathfinder 2e, и из Starfinder 2e — правила
+    и числа у них общие; файлы других систем не подходят. */
+const system = () => (SYSTEMS.includes(game.system.id) ? game.system.id : "pf2e");
+const SYSTEM_NAMES = { dnd5e: "D&D 5e", pf2e: "Pathfinder 2e", sf2e: "Starfinder 2e" };
 export const systemName = (id) => SYSTEM_NAMES[id] ?? id;
 
 /** Отдать файл браузеру — он скачается, как в Foundry «Экспорт данных». */
@@ -121,7 +123,7 @@ export async function exportCustom(ids = null) {
     const img = await embedImage(trap);
     if (img) images[trap.id] = img;
   }
-  const pack = packTraps(all, { system: SYSTEM, module: game.modules.get(MODULE_ID)?.version ?? "", images });
+  const pack = packTraps(all, { system: system(), module: game.modules.get(MODULE_ID)?.version ?? "", images });
   const file = fileName(name);
   download(JSON.stringify(pack, null, 2), file);
   return { count: all.length, file };
@@ -138,7 +140,7 @@ export function pickFile() {
 }
 
 /** Разобрать содержимое файла: что добавится, что заменится, что не подходит (core/share.mjs). */
-export const previewImport = (text) => readPack(text, { system: SYSTEM, own: setting(SETTINGS.customTraps) ?? {} });
+export const previewImport = (text) => readPack(text, { system: SYSTEMS, own: setting(SETTINGS.customTraps) ?? {} });
 
 /** Папка мира для картинок из файлов: worlds/<мир>/ssl-traps. */
 const imageDir = () => `worlds/${game.world.id}/ssl-traps`;

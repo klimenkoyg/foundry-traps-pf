@@ -5,6 +5,7 @@
    { format: "ssl_traps", version: 1, system: "pf2e", module: "0.2.0", exported: "2026-…", traps: [ловушка…],
      images: { <id ловушки>: { name: "mold.webp", data: "data:image/webp;base64,…" } } }
    system — для какой системы ловушки: числа у D&D и Pathfinder разные, чужие не подходят.
+   У Pathfinder 2e и Starfinder 2e правила общие — их файлы подходят друг другу.
    images — свои картинки с сервера, вложенные целиком: на чужом сервере такого пути нет. Ссылки
    https остаются ссылками. */
 
@@ -30,7 +31,8 @@ export function packTraps(traps, { system, module = "", now = new Date(), images
 const isEmbedded = (img) => Boolean(img && typeof img.data === "string" && /^data:image\/[\w.+-]+;base64,/.test(img.data));
 
 /**
- * Разобрать файл. text — его содержимое; own — свои ловушки по id (что уже есть в мире).
+ * Разобрать файл. text — его содержимое; system — чьи файлы подходят (одна система или список);
+ * own — свои ловушки по id (что уже есть в мире).
  * → { ok: false, reason: "json" | "format" } или
  *   { ok: true, system, items: [{ trap, image, status: "new" | "replace" | "skip", reason? }] }
  * image — вложенная картинка { name, data } или null: её нужно сохранить на сервер и вписать путь.
@@ -45,7 +47,7 @@ export function readPack(text, { system, own = {}, makeId = customId } = {}) {
     return { ok: false, reason: "json" };
   }
   if (!data || data.format !== FILE_FORMAT || !Array.isArray(data.traps)) return { ok: false, reason: "format" };
-  const other = Boolean(data.system && system && data.system !== system);
+  const other = Boolean(data.system && system && ![system].flat().includes(data.system));
   const images = data.images && typeof data.images === "object" ? data.images : {};
   const seen = new Set();
   const items = data.traps.map((raw) => {

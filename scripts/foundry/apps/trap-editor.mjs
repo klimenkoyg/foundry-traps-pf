@@ -22,7 +22,7 @@ import {
 import { MAX_LEVEL, MIN_LEVEL } from "../../core/tables.mjs";
 import { placeTrap, updatePlaced } from "../actions.mjs";
 import { DRAG_TYPE, MODULE_ID, SETTINGS, THEME, tpl } from "../constants.mjs";
-import { choices } from "../pf2e.mjs";
+import { choices, offered } from "../pf2e.mjs";
 import { jb2aChoices, previewFx } from "../fx.mjs";
 import { t } from "../i18n.mjs";
 import { askName } from "../dialogs.mjs";
@@ -273,7 +273,7 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
           field("detectRange", "number", { min: 5, max: 120, step: 5 }),
           field("detectDC", "number", { max: 70 }),
           field("detectRank", "select", { choices: choices.ranks }),
-          field("disarmSkill", "select", { choices: choices.skills }),
+          field("disarmSkill", "select", { choices: offered(choices.skills, d.disarmSkill) }),
           field("disarmDC", "number", { max: 70 }),
           field("disarmRank", "select", { choices: choices.ranks }),
           field("disarmSuccesses", "number", { min: 1, max: 5 }),
@@ -298,7 +298,7 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
           field("damage2", "formula"),
           field("damage2Type", "select", { choices: choices.damageTypesOptional }),
           field("damage2Persistent", "check", { wide: true }),
-          field("condition", "select", { choices: choices.conditions }),
+          field("condition", "select", { choices: offered(choices.conditions, d.condition) }),
           field("conditionValue", "number", { min: 0, max: 4, hint: t("Editor.conditionValueHint") }),
           field("escapeDC", "number", { hint: t("Editor.escapeHint"), max: 70 }),
           field("escapeSkill", "select", { choices: choices.escapeSkills }),

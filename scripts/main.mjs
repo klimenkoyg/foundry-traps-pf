@@ -1,4 +1,4 @@
-/* Западня PF2e · Trap Library PF2e — ловушки с анимациями для Pathfinder 2e в Foundry VTT v13–v14. */
+/* Западня PF2e · Trap Library PF2e — ловушки с анимациями для Pathfinder 2e и Starfinder 2e в Foundry VTT v13–v14. */
 
 import { checkApproach, placeTrap, recolorActivators, removeActivators } from "./foundry/actions.mjs";
 import { onRenderCard, registerCardSocket } from "./foundry/card.mjs";
@@ -8,7 +8,7 @@ import { onRenderChatMessage, syncChatButtons } from "./foundry/chat.mjs";
 import { TrapApp } from "./foundry/apps/trap-app.mjs";
 import { registerBehavior } from "./foundry/behavior.mjs";
 import { ACTIVATOR_TYPE, BEHAVIOR_TYPE, DRAG_TYPE, MODULE_ID, SETTINGS, tpl } from "./foundry/constants.mjs";
-import { isPf2e } from "./foundry/pf2e.mjs";
+import { isSupported } from "./foundry/pf2e.mjs";
 import { playTrapFx, registerFxSocket } from "./foundry/fx.mjs";
 import { clearHud, refreshHud, scheduleHud, syncHudZoom } from "./foundry/gm-hud.mjs";
 import { clearMarkers, refreshMarkers, scheduleMarkers } from "./foundry/markers.mjs";
@@ -49,7 +49,7 @@ Hooks.once("ready", () => {
   registerFxSocket();
   registerCardSocket();
   registerDisarmSocket();
-  if (game.user.isGM && !isPf2e()) ui.notifications.warn(t("Notify.notPf2e"));
+  if (game.user.isGM && !isSupported()) ui.notifications.warn(t("Notify.notPf2e"));
   // Ловушки, повёрнутые в «Регионах» до 0.2.7, — выпрямить на том же месте (один раз).
   straightenOld().catch((err) => console.warn(`${MODULE_ID} | выпрямить повёрнутые ловушки`, err));
   game.modules.get(MODULE_ID).api = {

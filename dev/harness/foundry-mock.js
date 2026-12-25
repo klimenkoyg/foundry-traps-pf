@@ -1,4 +1,5 @@
 /* Имитация API Foundry VTT (v14) и pf2e для стенда «Западни PF2e»: ровно то, чем пользуется модуль.
+   ?system=sf2e — то же для Starfinder 2e (навык «Компьютеры» и три своих состояния).
    Это НЕ Foundry — только чтобы прогнать настоящий код модуля в браузере без установки. */
 (() => {
   "use strict";
@@ -83,6 +84,7 @@
 
   /* ---------- pf2e: броски с исходом, урон по экземплярам, актёры ---------- */
   const EN = (params.get("lang") ?? "ru") === "en";
+  const SF2E = params.get("system") === "sf2e";
 
   /** Степень успеха, как у системы: ±10 от Сл, естественные 20 и 1 сдвигают на ступень. */
   const degreeOf = (total, dc, nat) => {
@@ -123,7 +125,7 @@
   const portrait = (color, letter) =>
     `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${color}"/><text x="32" y="42" font-family="sans-serif" font-size="28" font-weight="700" fill="#fff" text-anchor="middle">${letter}</text></svg>`)}`;
 
-  const VALUED = ["clumsy", "drained", "enfeebled", "frightened", "sickened", "slowed", "stunned", "stupefied"];
+  const VALUED = ["clumsy", "drained", "enfeebled", "frightened", "glitching", "sickened", "slowed", "stunned", "stupefied"];
 
   /**
    * Персонаж pf2e: Внимательность, навыки и спасброски — «статистики» с рангом и броском.
@@ -156,6 +158,7 @@
       athletics: [L("Атлетика", "Athletics"), 5, 1],
       acrobatics: [L("Акробатика", "Acrobatics"), 6, 1],
       arcana: [L("Аркана", "Arcana"), 2, 0],
+      ...(SF2E ? { computers: [L("Компьютеры", "Computers"), 6, 2] } : {}),
       occultism: [L("Оккультизм", "Occultism"), 1, 0],
       religion: [L("Религия", "Religion"), 3, 1],
       nature: [L("Природа", "Nature"), 1, 0],
@@ -464,8 +467,8 @@
     app: { ticker: { add: (fn) => tickers.add(fn), remove: (fn) => tickers.delete(fn) } },
     // Слои: как в v13–v14, их включает обработчик группы панели (layer.activate()), а не поле layer.
     // И как там же: включённый слой переключает панель на «свою» группу (InteractionLayer#activate).
-    tokens: { active: true, activate() { canvas.regions.active = false; canvas.tokens.active = true; window.__harness?.toLayerGroup?.("tokens"); }, get controlled() { return scene._tokens.filter((tk) => controlled.has(tk.id)).map((document) => ({ document })); } },
-    regions: { active: false, activate() { canvas.tokens.active = false; canvas.regions.active = true; window.__harness?.toLayerGroup?.("regions"); }, setAllRenderFlags() {}, releaseAll() {} },
+    tokens: { active: true, activate() { const was = canvas.tokens.active; canvas.regions.active = false; canvas.tokens.active = true; window.__harness?.toLayerGroup?.("tokens"); if (!was) Hooks.callAll("activateCanvasLayer", canvas.tokens); }, get controlled() { return scene._tokens.filter((tk) => controlled.has(tk.id)).map((document) => ({ document })); } },
+    regions: { active: false, activate() { const was = canvas.regions.active; canvas.tokens.active = false; canvas.regions.active = true; window.__harness?.toLayerGroup?.("regions"); if (!was) Hooks.callAll("activateCanvasLayer", canvas.regions); }, setAllRenderFlags() {}, releaseAll() {} },
     animatePan: () => window.__harness?.toast?.("info", "Камера перелетает к ловушке."),
   };
 
@@ -479,14 +482,14 @@
     RegionBehavior: { dataModels: {}, typeIcons: {}, typeLabels: {} },
     // Подписи pf2e модуль берёт из своего перевода; системе остаются ключи — как в Foundry.
     Dice: { rolls: [Roll, DamageRoll] },
-    PF2E: { saves: {}, skills: {}, damageTypes: {}, conditionTypes: {}, proficiencyLevels: [] },
+    PF2E: { saves: {}, skills: SF2E ? { computers: { label: "PF2E.Skill.Computers" } } : {}, damageTypes: {}, conditionTypes: {}, proficiencyLevels: [] },
   };
   window.game = {
     user: gm,
     users: Object.assign(collection(users), { get activeGM() { return gm; } }),
     settings,
-    system: { id: "pf2e" },
-    pf2e: { ConditionManager: { updateConditionValue: (cid, actor, value) => actor._setCondition(cid.replace(/^c-/, ""), value) } },
+    system: { id: SF2E ? "sf2e" : "pf2e" },
+    pf2e: { ConditionManager: { conditions: new Map(SF2E ? ["glitching", "suppressed", "untethered"].map((s) => [s, {}]) : []), updateConditionValue: (cid, actor, value) => actor._setCondition(cid.replace(/^c-/, ""), value) } },
     release: { generation: 14 },
     keybindings: { register() {} },
     // В Foundry отправитель своё сообщение не получает. На стенде ведущий и игрок — один браузер:

@@ -74,6 +74,7 @@
       "athletics": "Athletics",
       "acrobatics": "Acrobatics",
       "arcana": "Arcana",
+      "computers": "Computers",
       "crafting": "Crafting",
       "nature": "Nature",
       "occultism": "Occultism",
@@ -455,7 +456,7 @@
       "importOther": "The traps in this file are for {system} and don't fit here.",
       "imageUploadFailed": "“{name}”: the picture from the file could not be saved to the server — the trap was added without it.",
       "imageTooBig": "“{name}”: the picture is over {mb} MB — it stays a link instead of going into the file.",
-      "notPf2e": "Trap Library PF2e is made for Pathfinder 2e: checks and damage won’t work in another system.",
+      "notPf2e": "Trap Library PF2e is made for Pathfinder 2e and Starfinder 2e: checks and damage won’t work in another system.",
       "noRank": "{name} isn’t skilled enough: Disable a Device needs {skill} at rank “{rank}”."
     },
     "Behavior": {
@@ -1015,6 +1016,7 @@
       "enfeebled": "enfeebled",
       "fatigued": "fatigued",
       "frightened": "frightened",
+      "glitching": "glitching",
       "grabbed": "grabbed",
       "immobilized": "immobilized",
       "off-guard": "off-guard",
@@ -1025,7 +1027,9 @@
       "slowed": "slowed",
       "stunned": "stunned",
       "stupefied": "stupefied",
-      "unconscious": "unconscious"
+      "suppressed": "suppressed",
+      "unconscious": "unconscious",
+      "untethered": "untethered"
     },
     "SaveOf": {
       "fortitude": "Fortitude",

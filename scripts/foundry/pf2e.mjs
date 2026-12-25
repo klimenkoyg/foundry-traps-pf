@@ -1,12 +1,16 @@
 /* Всё, что зависит от системы Pathfinder 2e (pf2e 7.x на Foundry v13, 8.x на v14): броски,
    урон с иммунитетами, слабостями и сопротивлениями, состояния, подписи. API одинаков в обеих
-   версиях, кроме видимости броска: rollMode в 7.x, messageMode в 8.x — передаём оба. */
+   версиях, кроме видимости броска: rollMode в 7.x, messageMode в 8.x — передаём оба.
+   Starfinder 2e (sf2e) собирается из того же кода и открывает те же game.pf2e и CONFIG.PF2E;
+   отличия — id системы, навык «Компьютеры» и три своих состояния (SF2E_ONLY). */
 
-import { CONDITIONS, DAMAGE_TYPES, DISARM_SKILLS, ESCAPE_SKILLS, isValued, SAVES } from "../core/trap.mjs";
+import { CONDITIONS, DAMAGE_TYPES, DISARM_SKILLS, ESCAPE_SKILLS, isValued, SAVES, SF2E_ONLY } from "../core/trap.mjs";
 import { RANK_KEYS } from "../core/degrees.mjs";
 import { t } from "./i18n.mjs";
 
-export const isPf2e = () => game.system.id === "pf2e";
+/** Системы, с которыми работает модуль: правила и числа ловушек у них общие. */
+export const SYSTEMS = ["pf2e", "sf2e"];
+export const isSupported = () => SYSTEMS.includes(game.system.id);
 
 const cfg = () => globalThis.CONFIG?.PF2E ?? {};
 const loc = (s) => (s ? game.i18n.localize(s) : "");
@@ -61,7 +65,21 @@ export function conditionLabel(id, value = 0) {
   return isValued(id) && value ? `${name} ${value}` : name;
 }
 
-/** Списки для выпадающих меню схемы поведения и окна настройки. */
+/**
+ * Есть ли навык или состояние в этой системе. Свои для Starfinder 2e бывают и в мире Pathfinder 2e —
+ * с модулем SF2e Anachronism, поэтому спрашиваем саму систему.
+ */
+const known = (key) =>
+  !SF2E_ONLY.includes(key) ||
+  game.system.id === "sf2e" ||
+  key in (cfg().skills ?? {}) ||
+  Boolean(globalThis.game?.pf2e?.ConditionManager?.conditions?.has?.(key));
+
+/** Список для окна настройки: чего в системе нет — убираем, но уже выбранное в ловушке оставляем. */
+export const offered = (all, current) => () => Object.fromEntries(Object.entries(all()).filter(([k]) => k === current || known(k)));
+
+/** Списки для выпадающих меню схемы поведения и окна настройки. Схема принимает все значения:
+    ловушка из файла Starfinder 2e не должна пропасть в мире Pathfinder 2e. */
 export const choices = {
   saves: () => ({ "": "—", ...Object.fromEntries(SAVES.map((k) => [k, saveLabel(k)])) }),
   damageTypes: () => Object.fromEntries(DAMAGE_TYPES.map((k) => [k, damageLabel(k)])),
@@ -104,16 +122,18 @@ export function armorClass(actor) {
   return Number(actor?.armorClass?.value ?? actor?.system?.attributes?.ac?.value ?? 10);
 }
 
+/** «Поиск» в справочнике: pf2e.actionspf2e или sf2e.actions, id записи один и тот же. */
+const isSearch = (uuid) => /^Compendium\.(pf2e|sf2e)\.\w+\.Item\.TiNDYUGlMmxzxBYU$/.test(uuid ?? "");
+
 /** Выбрал ли персонаж в исследовании «Поиск». */
 export function isSearching(actor) {
   const ids = actor?.system?.exploration;
   if (!Array.isArray(ids)) return false;
   return ids.some((id) => {
     const item = actor.items?.get?.(id);
-    return item && (item.slug === "search" || item.system?.slug === "search" || item.sourceId === SEARCH_UUID || item._stats?.compendiumSource === SEARCH_UUID);
+    return item && (item.slug === "search" || item.system?.slug === "search" || isSearch(item.sourceId) || isSearch(item._stats?.compendiumSource));
   });
 }
-const SEARCH_UUID = "Compendium.pf2e.actionspf2e.Item.TiNDYUGlMmxzxBYU";
 
 function hitPoints(actor) {
   const hp = actor?.hitPoints ?? actor?.system?.attributes?.hp;

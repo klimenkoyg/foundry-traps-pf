@@ -6,7 +6,7 @@
 
 ![Trap Library PF2e — traps for Pathfinder 2e in Foundry VTT](docs/promo/banner-en.png)
 
-A trap library for **Pathfinder 2e** in Foundry VTT, with animations and sounds. The GM drags a trap
+A trap library for **Pathfinder 2e** and **Starfinder 2e** in Foundry VTT, with animations and sounds. The GM drags a trap
 onto the map — it becomes a hidden region that fires when a character steps in: an effect on the
 scene, a save or an attack with four degrees of success, damage with immunities, weaknesses and
 resistances, persistent damage, a valued condition and a chat card.
@@ -22,11 +22,13 @@ In Foundry: **Add-on Modules → Install Module**, paste the manifest URL at the
 https://github.com/klimenkoyg/foundry-traps-pf/releases/latest/download/module.json
 ```
 
-- Foundry VTT **v14** (pf2e 8.x) or **v13** (pf2e 7.x).
-- System — **Pathfinder 2e**: saves, skills, proficiency ranks, damage and conditions come from it.
+- Foundry VTT **v14** (pf2e 8.x, sf2e 1.x) or **v13** (pf2e 7.x).
+- System — **Pathfinder 2e** or **Starfinder 2e**: saves, skills, proficiency ranks, damage and
+  conditions come from it. One module covers both systems.
 - No other modules needed: animations and sounds are built in. Optionally, [Sequencer](https://foundryvtt.com/packages/sequencer)
   and the free [JB2A](https://foundryvtt.com/packages/JB2A_DnD5e) (it works for PF2e too). In a trap's
-  settings you can pick any installed JB2A animation — JB2A Patreon gives more choice.
+  settings you can pick any installed JB2A animation — JB2A Patreon gives more choice,
+  and then you don’t need the free one.
 
 ## How to use
 
@@ -170,7 +172,7 @@ npm run build   # dist/module.zip and dist/module.json
 ```
 
 Bench with a Foundry and pf2e mock: `python3 scripts-dev/serve.py`, then
-`http://localhost:8766/dev/harness/` (add `?lang=en` for English).
+`http://localhost:8766/dev/harness/` (add `?lang=en` for English, `?system=sf2e` for Starfinder 2e).
 
 Table numbers are from GM Core (Pathfinder 2e Remaster) under the ORC license, via Archives of Nethys.
 

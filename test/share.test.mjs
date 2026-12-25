@@ -51,6 +51,18 @@ test("файл: чужая система, без названия, не наш 
   assert.equal(junk.items[0].trap.severity, "dangerous");
 });
 
+test("файл: Pathfinder 2e и Starfinder 2e подходят друг другу, D&D — нет", () => {
+  const systems = ["pf2e", "sf2e"];
+  const from = (system) => readPack(packTraps([mine("custom-a", "А", { disarmSkill: "computers", condition: "glitching", conditionValue: 2 })], { system }), { system: systems });
+  for (const system of systems) {
+    const [item] = from(system).items;
+    assert.equal(item.status, "new", system);
+    assert.equal(item.trap.disarmSkill, "computers");
+    assert.equal(item.trap.condition, "glitching");
+  }
+  assert.deepEqual(from("dnd5e").items.map((x) => [x.status, x.reason]), [["skip", "system"]]);
+});
+
 test("имя файла: без запрещённых символов", () => {
   assert.equal(fileName("Западня — мои ловушки"), "Западня — мои ловушки.json");
   assert.equal(fileName('a/b:c*d?"e<f>g|h'), "abcdefgh.json");
