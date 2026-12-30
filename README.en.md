@@ -53,7 +53,10 @@ The **My traps** tab holds the traps you configured and saved; every GM of the w
 - The top of the settings window has the **kind** (mechanical, magical or natural — the library
   filter uses it) and **Visible from the start**: such a trap goes on the map already revealed to
   players. For a trap on the scene this box does the same as the eye.
-- **Fires: When entered and every turn inside** — in combat the trap also strikes at the start of
+- **How it fires** is right under the name: Automatic, when someone steps on the trap or its trigger,
+  or Manual, only from your ▶ button on the map. For a trap on the scene, the badge in its row on the
+  On this scene tab switches the same thing.
+- **Hits: When entered and every turn inside** — in combat the trap also strikes at the start of
   the turn of everyone standing in its area, one card per turn (“starts its turn in the area”).
   Outside combat it fires only when entered.
 - **Picture on the map** replaces the module's drawing with your own picture: a file on the Foundry

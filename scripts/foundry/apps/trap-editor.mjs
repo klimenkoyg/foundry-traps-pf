@@ -39,9 +39,9 @@ const NUMBER_FIELDS = new Set([
   "level", "detectDC", "detectRank", "detectRange", "disarmDC", "disarmRank", "disarmSuccesses", "saveDC", "attackBonus",
   "escapeDC", "conditionValue", "width", "height", "activators",
 ]);
-const CHECK_FIELDS = new Set(["magical", "stops", "fixedDamage", "manual", "damage2Persistent", "visible"]);
+const CHECK_FIELDS = new Set(["magical", "stops", "fixedDamage", "damage2Persistent", "visible"]);
 /** Переключатели «да / нет» рядом кнопок: value "true" | "false". */
-const BOOL_SEGS = new Set(["everyTurn"]);
+const BOOL_SEGS = new Set(["everyTurn", "manual"]);
 const KIND_ICONS = { mechanical: "fa-gears", magical: "fa-wand-sparkles", natural: "fa-leaf" };
 const FORMULA_FIELDS = new Set(["damage", "damage2"]);
 
@@ -185,6 +185,7 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       kinds: KINDS.map((k) => ({ value: k, label: t(`KindTag.${k}`), icon: KIND_ICONS[k], checked: trapKind(d) === k })),
       mode: trapMode(d),
       severities: SEVERITIES.map((s) => ({ value: s, label: t(`Severity.${s}`), checked: s === d.severity })),
+      fire: this.#fireContext(d, controlled),
       device: this.#deviceContext(d),
       groups: this.#groups(d, controlled),
       preview: this.#previewCard(d),
@@ -211,6 +212,34 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         damage: sum(r),
         current: r.current,
       })),
+    };
+  }
+
+  /**
+   * «Как срабатывает» — сразу под названием: автоматически или вручную, а ниже то, что от этого
+   * зависит. Лишнее прячет CSS по data-fire и data-triggers формы (см. #syncFire).
+   */
+  #fireContext(d, controlled) {
+    const seg = (name, list, extra = {}) => ({
+      name,
+      label: extra.label ?? label(name),
+      show: extra.show,
+      device: controlled.has(name),
+      options: list.map(([value, text, more]) => ({ value: String(value), label: text, checked: String(d[name]) === String(value), ...more })),
+    });
+    return {
+      triggers: d.activators,
+      manual: d.manual,
+      modes: [
+        { value: "false", icon: "fa-shoe-prints", label: t("Activation.auto"), hint: t("Fire.autoHint"), checked: !d.manual },
+        { value: "true", icon: "fa-hand-pointer", label: t("Activation.manual"), hint: t("Fire.manualHint"), checked: d.manual },
+      ],
+      rows: [
+        seg("activators", ["none", 1, 2, 3].map((n) => [n === "none" ? 0 : n, t(`Activators.${n}`)]), { label: t("Fire.step"), show: "auto" }),
+        seg("everyTurn", [[false, t("Turn.enter")], [true, t("Turn.every"), { tooltip: t("Turn.hint") }]], { label: t("Fire.when"), show: "auto" }),
+        seg("affects", ["trigger", "area"].map((v) => [v, t(`Affects.${v}`)]), { show: "own" }),
+        seg("rearm", ["auto", "once"].map((v) => [v, t(`Rearm.${v}`)])),
+      ],
     };
   }
 
@@ -308,26 +337,8 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       {
         id: "area",
         fields: [
-          {
-            name: "everyTurn",
-            label: t("Editor.everyTurn"),
-            isSeg: true,
-            hint: t("Turn.hint"),
-            options: [
-              { value: "false", label: t("Turn.enter"), icon: "fa-shoe-prints", checked: !d.everyTurn },
-              { value: "true", label: t("Turn.every"), icon: "fa-arrows-rotate", checked: d.everyTurn },
-            ],
-          },
           field("width", "number", { label: t("Editor.width"), min: 1, max: 12 }),
           field("height", "number", { label: t("Editor.height"), min: 1, max: 12 }),
-          field("affects", "select", { choices: { trigger: t("Affects.trigger"), area: t("Affects.area") } }),
-          field("rearm", "select", { choices: { auto: t("Rearm.auto"), once: t("Rearm.once") } }),
-          field("activators", "select", {
-            choices: { 0: t("Activators.none"), 1: t("Activators.1"), 2: t("Activators.2"), 3: t("Activators.3") },
-            hint: t("Editor.activatorHint"),
-            wide: true,
-          }),
-          field("manual", "check", { hint: t("Editor.manualHint"), wide: true }),
         ],
       },
       {
@@ -397,7 +408,7 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       area: t("Stat.areaValue", { w: d.width, h: d.height }),
       affects: affectsLabel(d),
       rearm: t(`Rearm.${d.rearm}`),
-      activation: activationLabel(d),
+      activation: activationLabel(d) || t("Activation.auto"),
       manual: d.manual,
       stats: stats(d),
       damageTypes: parts.join(" "),
@@ -479,6 +490,7 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     // Пока формула набирается, не стираем её: в черновик попадёт, когда станет верной.
     if (FORMULA_FIELDS.has(name) && value.trim() && !isFormula(value)) this.draft[name] = before[name];
     if (name === "severity") this.#syncHead();
+    if (name === "manual" || name === "activators") this.#syncFire();
     if (name === "image") this.#syncImage();
     this.#refresh();
   }
@@ -599,6 +611,14 @@ export class TrapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onClearImage() {
     this.#setImage("");
+  }
+
+  /** Что показать в «Как срабатывает»: от способа и числа триггеров. */
+  #syncFire() {
+    const form = this.element?.querySelector(".st-ed-form");
+    if (!form) return;
+    form.dataset.fire = this.draft.manual ? "manual" : "auto";
+    form.dataset.triggers = this.draft.activators;
   }
 
   #syncHead() {

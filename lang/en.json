@@ -45,10 +45,10 @@
       "once": "Single use"
     },
     "Activators": {
-      "none": "None — the area itself triggers it",
-      "1": "One",
-      "2": "Two",
-      "3": "Three"
+      "none": "The trap itself",
+      "1": "1 trigger",
+      "2": "2",
+      "3": "3"
     },
     "ActivatorName": "trigger",
     "ActivatorBehavior": {
@@ -61,8 +61,19 @@
       }
     },
     "Activation": {
+      "auto": "Automatic",
       "manual": "Manual",
       "count": "Triggers: {n}"
+    },
+    "Fire": {
+      "title": "How it fires",
+      "autoHint": "When someone steps in",
+      "manualHint": "Only from your ▶ button on the map",
+      "step": "Stepping on",
+      "when": "Hits",
+      "idleTriggers": "This trap's triggers won't work while it's set to Manual.",
+      "toManual": "Fires on its own when someone steps in. Click to make it fire only from the ▶ button.",
+      "toAuto": "Fires only from the ▶ button. Click to make it fire on its own when someone steps in."
     },
     "OnSave": {
       "basic": "Basic: crit success — none, success — half, failure — full, crit failure — double",
@@ -443,7 +454,7 @@
       "otherScene": "This trap is on another scene.",
       "renamed": "Renamed: “{name}”.",
       "activatorAdded": "“{name}”: trigger added. Move it on the map with the teal ✥ handle.",
-      "activatorAddedManual": "“{name}”: trigger added, but the trap only fires manually — untick that in its settings.",
+      "activatorAddedManual": "“{name}”: trigger added, but the trap only fires manually — switch it to Automatic.",
       "activatorFailed": "“{name}”: the trigger couldn't be placed — the trap fires from its own area. If you just updated the module, relaunch the world.",
       "activatorMax": "“{name}” already has {n} triggers — that's the limit.",
       "noRotation": "“{name}”: traps don't rotate to arbitrary angles — the ↻ button next to the trap on the map turns it 90°.",
@@ -872,7 +883,7 @@
       "name": "Name",
       "checks": "Checks",
       "damage": "Damage and effects",
-      "area": "Area and triggering",
+      "area": "Area size",
       "effects": "Animation and sound",
       "texts": "Texts",
       "check": "Resolved by",
@@ -894,9 +905,7 @@
       "play": "Preview animation",
       "reset": "Reset",
       "activatorHint": "Triggers appear in the trap's area and hit everyone in it. Move them on the map with the teal ✥ handle.",
-      "manualHint": "Doesn't fire from footsteps — only from the ▶ button on the map or Set off on the scene tab.",
       "kind": "Kind",
-      "everyTurn": "Fires",
       "look": "Picture on the map",
       "jb2aHint": "This list is here because Sequencer and JB2A are installed. Without them the trap shows its built-in animation.",
       "partyRow": "party {party} → lvl {level}",

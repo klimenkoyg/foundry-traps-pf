@@ -217,6 +217,9 @@ export async function setArmed(behavior, armed) {
   if (armed && region?.getFlag?.(MODULE_ID, "disarmProgress")) await region.update({ [`flags.${MODULE_ID}.disarmProgress`]: 0 });
 }
 
+/** Срабатывает от шагов (false) или только по кнопке ведущего (true). */
+export const setManual = (behavior, manual) => behavior.update({ "system.manual": manual });
+
 /** Показать игрокам / скрыть. Показанная считается замеченной. */
 export async function setRevealed(region, behavior, revealed) {
   await setVisible(region, revealed);
