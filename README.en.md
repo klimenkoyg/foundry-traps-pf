@@ -14,6 +14,8 @@ resistances, persistent damage, a valued condition and a chat card.
 This is a separate module built on the D&D 5e Trap Library: the animations, sounds, windows and map
 buttons are the same, the rules are Pathfinder 2e (Player Core and GM Core, Remaster).
 
+**[All modules by the author: Toxic's modules](https://toxicmodules.com/en.html)**
+
 ## Installation
 
 In Foundry: **Add-on Modules → Install Module**, paste the manifest URL at the bottom:
